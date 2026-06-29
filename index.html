@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilgi Yarışması Show!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #252542);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            background-color: #2f2f50;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            color: #00ffcc;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0,255,204,0.3);
+        }
+        .subtitle {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .progress {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        .question {
+            font-size: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .option-btn {
+            background-color: #3e3e6b;
+            color: white;
+            border: 2px solid #55558c;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .option-btn:hover {
+            background-color: #4e4e85;
+            border-color: #00ffcc;
+            transform: translateY(-2px);
+        }
+        .score-section {
+            display: none;
+        }
+        .score-text {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #00ffcc;
+        }
+        .restart-btn {
+            background-color: #00ffcc;
+            color: #1e1e2f;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .restart-btn:hover {
+            background-color: #00ccaa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-box">
+        <h1>BİLGİ YARIŞMASI SHOW</h1>
+        <div class="subtitle">Bakalım tüm soruları doğru bilebilecek misin?</div>
+        <div class="progress" id="progress">Soru: 1 / 20</div>
+        <div class="question" id="question-text">Soru yükleniyor...</div>
+        <div class="options-grid" id="options-box">
+            </div>
+    </div>
+
+    <div id="score-box" class="score-section">
+        <h1>Yarışma Bitti!</h1>
+        <div class="score-text" id="final-score">20 soruda 0 doğru yaptın!</div>
+        <button class="restart-btn" onclick="resetQuiz()">Yeniden Başla</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Real Madrid'de oynayan millî gururumuz kimdir?", a: ["Arda Güler", "Hakan Çalhanoğlu", "Kerem Aktürkoğlu", "Barış Alper Yılmaz"], correct: 0 },
+        { q: "GTA 5 oyununda yönettiğimiz 3 ana karakterden biri hangisidir?", a: ["CJ", "Niko Bellic", "Michael De Santa", "Arthur Morgan"], correct: 2 },
+        { q: "Poppy Playtime oyunundaki uzun kollu, mavi, korkunç karakterin adı nedir?", a: ["Mommy Long Legs", "Huggy Wuggy", "Boxy Boo", "CatNap"], correct: 1 },
+        { q: "Futbolda 'CR7' lakabıyla bilinen dünyaca ünlü oyuncu kimdir?", a: ["Lionel Messi", "Neymar Jr", "Kylian Mbappe", "Cristiano Ronaldo"], correct: 3 },
+        { q: "Almancada 'Badezimmer' ne anlama gelmektedir?", a: ["Mutfak", "Oturma Odası", "Banyo", "Yatak Odası"], correct: 2 },
+        { q: "Dünyanın en çok satan ve blok yerleştirmeye dayalı simülasyon oyunu hangisidir?", a: ["Roblox", "Minecraft", "Fortnite", "Terraria"], correct: 1 },
+        { q: "Türkiye'nin başkenti neresidir?", a: ["İstanbul", "Ankara", "İzmir", "Antalya"], correct: 1 },
+        { q: "Bir futbol maçı normal sürede toplam kaç dakika sürer?", a: ["80", "90", "100", "120"], correct: 1 },
+        { q: "Aşağıdakilerden hangisi bir etik bilgisayar korsanlığı (Ethical Hacking) öğrenme platformudur?", a: ["Steam", "TryHackMe", "Epic Games", "Discord"], correct: 1 },
+        { q: "Güneş sistemindeki güneşe en yakın gezegen hangisidir?", a: ["Venüs", "Mars", "Merkür", "Dünya"], correct: 2 },
+        { q: "Hangi popüler mobil işletim sistemi Google tarafından geliştirilmiştir?", a: ["iOS", "Windows Phone", "Android", "Symbian"], correct: 2 },
+        { q: "Suyun kimyasal formülü aşağıdakilerden hangisidir?", a: ["CO2", "H2O", "O2", "NaCl"], correct: 1 },
+        { q: "Aşağıdakilerden hangisi bir web sitesinin iskeletini ve sayfalarını oluşturmak için kullanılan temel dildir?", a: ["Python", "HTML", "C++", "Java"], correct: 1 },
+        { q: "Kendi oyunlarımızı yapabildiğimiz, sanal dünyalar içeren popüler oyun platformu hangisidir?", a: ["Roblox", "GTA V", "Valorant", "PUBG"], correct: 0 },
+        { q: "Poppy Playtime Chapter 3'teki ana düşman olan mor kedinin adı nedir?", a: ["DogDay", "CatNap", "Miss Delight", "Ollie"], correct: 1 },
+        { q: "Cumhuriyetimiz hangi yılda ilan edilmiştir?", a: ["1919", "1920", "1923", "1924"], correct: 2 },
+        { q: "İstiklal Marşı'mızın şairi kimdir?", a: ["Mehmet Akif Ersoy", "Necip Fazıl Kısakürek", "Nazım Hikmet", "Atilla İlhan"], correct: 0 },
+        { q: "Telefon, tablet ve bilgisayarlarda komut çalıştırmak için kullanılan, hackerların da sevdiği terminal uygulaması hangisidir?", a: ["Acode", "Termux", "WhatsApp", "Chrome"], correct: 1 },
+        { q: "Futbolda bir takım sahaya kaç oyuncu ile çıkar?", a: ["9", "10", "11", "12"], correct: 2 },
+        { q: "2026 FIFA Dünya Kupası hangi kıtada/ülkelerde düzenlenmektedir?", a: ["Kuzey Amerika (ABD, Kanada, Meksika)", "Katar", "Rusya", "Brezilya"], correct: 0 }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById("quiz-box").style.display = "block";
+        document.getElementById("score-box").style.style.display = "none";
+        showQuestion();
+    }
+
+    function showQuestion() {
+        let currentQuestion = questions[currentQuestionIndex];
+        document.getElementById("progress").innerText = "Soru: " + (currentQuestionIndex + 1) + " / " + questions.length;
+        document.getElementById("question-text").innerText = currentQuestion.q;
+        
+        let optionsBox = document.getElementById("options-box");
+        optionsBox.innerHTML = "";
+        
+        currentQuestion.a.forEach((option, index) => {
+            let button = document.createElement("button");
+            button.innerText = option;
+            button.classList.add("option-btn");
+            button.onclick = () => checkAnswer(index);
+            optionsBox.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        if (selectedIndex === questions[currentQuestionIndex].correct) {
+            score++;
+        }
+        
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showScore();
+        }
+    }
+
+    function showScore() {
+        document.getElementById("quiz-box").style.display = "none";
+        let scoreBox = document.getElementById("score-box");
+        scoreBox.style.display = "block";
+        document.getElementById("final-score").innerText = questions.length + " soruda " + score + " doğru yaptın!";
+    }
+
+    function resetQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("score-box").style.display = "none";
+        document.getElementById("quiz-box").style.display = "block";
+        showQuestion();
+    }
+
+    // Oyunu başlat
+    showQuestion();
+</script>
+
+</body>
+  </html>
+  
